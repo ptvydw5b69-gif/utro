@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Моё утро</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0069b8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Моё утро"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(fira-Regular.woff) format("woff")}@font-face{font-family:"Fira Sans";font-weight:600;src:url(fira-SemiBold.woff) format("woff")}@font-face{font-family:"Fira Sans";font-weight:700;src:url(fira-Bold.woff) format("woff")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a28);--ink:light-dark(#10202e,#eaf2f9);--mute:light-dark(#51626f,#a3b6c6);--sky:light-dark(#0069b8,#0a3f6b);--sun:#f7d308;--line:light-dark(#cbd8e2,#2b4257);--soft:light-dark(#eef5fb,#13283b);--act:light-dark(#0069b8,#7cc4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Fira Sans",sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:32px}p{margin:0}
+.in{max-width:680px;margin:auto;padding-inline:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sun);color:#10202e;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
+textarea{resize:vertical;display:block}label{display:block;font-weight:600;margin-top:18px}label small{display:block;font-weight:400;color:var(--mute);font-size:14px}label>*{margin-top:6px;font-weight:400}
+section{padding-block:34px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sky);color:#fff;padding-top:calc(22px + env(safe-area-inset-top));overflow:hidden}
+header .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:32px}#when{text-align:right}
+#sun{display:block;width:100%;max-width:520px;margin:6px auto 0}
+#sun .ray{fill:#ffffff38;transition:fill .3s}#sun .ray.x{fill:var(--sun)}#sun .ray.o{fill:#ffffff85}
+#sun text{font-family:"Fira Sans",sans-serif;font-weight:700;text-anchor:middle;fill:#10202e}
+#sun .lab{fill:#fff;font-size:15px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--sun);color:#10202e;text-align:center;padding:12px max(10px,calc(50vw - 340px))}
+.stats .big{font-size:34px}.stats span{font-size:14px}
+</style>
+<header><div class="in"><div class="top"><h1>Моё утро</h1><p id="when"></p></div>
+<svg id="sun" viewBox="0 0 400 214" role="img" aria-label="Солнце с шестью лучами: горят лучи выполненных практик"></svg></div>
+<div class="stats"><div><div class="big" id="streak">0</div><span>дней подряд</span></div><div><div class="big" id="full">0</div><span>полных дней</span></div><div><div class="big" id="total">0</div><span>практик всего</span></div></div></header>
+
+<style>
+#list{list-style:none;margin:16px 0 0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-bottom:1px solid var(--line)}
+#list .mark{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:none;padding:12px 0;border-radius:0}
+#list .box{width:40px;height:40px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-weight:700;font-size:14px}
+#list .x .box{background:var(--sun);border-color:var(--sun);color:#10202e}#list .o .box{background:var(--soft)}
+#list b{font-size:18px;font-weight:600}#list small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+#list .t{align-self:center;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+#aff{font-size:18px;margin-top:10px}
+#timer{position:sticky;bottom:0;z-index:5;background:var(--sky);color:#fff;padding-block:14px calc(14px + env(safe-area-inset-bottom))}
+#timer .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#clock{font-size:44px;font-variant-numeric:tabular-nums}
+#timer button{background:#ffffff2b}#timer button.main{background:var(--sun)}#timer p{flex:1 1 130px}#timer small{flex-basis:100%;font-size:14px}
+.hint{color:var(--mute);font-size:14px;margin-top:12px}
+</style>
+<section><div class="in"><h2 id="dayh">День 1</h2><p id="aff" hidden></p><ul id="list"></ul>
+<div class="row"><button id="off">Взять выходной</button><button id="back" hidden>К сегодняшнему дню</button>
+<label style="margin:0 0 0 auto;display:flex;align-items:center;gap:8px" for="min">Таймер<select id="min" style="width:auto;margin:0"><option value="1">1 мин</option><option value="3">3 мин</option><option value="5">5 мин</option><option value="10">10 мин</option><option value="15">15 мин</option><option value="20">20 мин</option><option value="30">30 мин</option></select></label></div>
+<p class="hint">Нажатия по кругу: выполнено, выходной (O), пусто.</p></div></section>
+<style>#affsec{background:var(--soft)}#affsec .row button{background:var(--bg)}</style>
+<section id="affsec"></section>
+
+<style>
+#cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:16px}
+#cal button{padding:6px 2px;min-height:58px;display:grid;place-items:center;gap:2px;font-weight:600;border:2px solid transparent}
+#cal .f{background:var(--sun);color:#10202e}#cal .sel{border-color:var(--ink)}
+#cal i{display:flex;gap:2px}#cal i s{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.22}#cal i s.x{opacity:1}#cal i s.o{opacity:.55}
+.goal{background:var(--soft)}
+</style>
+<section><div class="in"><h2>30 дней</h2><div id="cal"></div><p class="hint">Нажмите на прошедший день, чтобы дополнить отметки. Серия растёт, если за день сделана хотя бы одна практика. Выходной серию не прерывает.</p></div></section>
+<section class="goal"><div class="in"><h2>На чём я сосредоточен</h2>
+<label for="area">Сфера жизни<select id="area"><option value="">Выберите одну</option><option>Здоровье и спорт</option><option>Финансы</option><option>Личностный рост</option><option>Брак / Любовь</option><option>Дети / Семья</option><option>Работа</option><option>Общение</option><option>Вклад в мир</option><option>Эмоции</option><option>Духовность</option></select></label>
+<label for="goal">Цель на 30 дней<textarea id="goal" rows="2"></textarea></label>
+<label for="affi">Моя аффирмация<small>Будет видна каждое утро над списком практик</small><textarea id="affi" rows="2"></textarea></label>
+<label for="start">Первый день<input type="date" id="start"></label></div></section>
+<style>#weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}#weeks button{padding-inline:4px}#weeks [aria-pressed=true]{background:var(--sky);color:#fff}</style>
+<section><div class="in"><h2>Обзор недели</h2><div id="weeks"></div><p id="wstat" style="margin-top:16px"></p><div id="qs"></div>
+<div class="row"><button id="copy">Скопировать ответы</button><span id="cop" role="status"></span></div></div></section>
+<section style="border-top:1px solid var(--line)"><div class="in"><p id="sync" role="status">Загружаю отметки…</p>
+<div class="row"><button id="save">Сохранить копию</button><button id="load">Загрузить копию</button><input type="file" id="file" accept=".json,application/json" aria-label="Файл с копией" hidden></div>
+<p class="hint" id="bk" role="status">Копия — это файл со всеми отметками. Сохраняйте её раз в неделю, например в «Файлы» или iCloud.</p>
+<div class="row" id="askl" hidden><span id="askt"></span> <button class="main" id="yesl">Заменить</button> <button id="nol">Отмена</button></div>
+<div class="row"><button id="re">Начать 30 дней заново</button><span id="ask" hidden>Нынешние отметки и ответы больше не будут видны. <button class="main" id="yes">Начать заново</button> <button id="no">Отмена</button></span></div></div></section>
+<div id="timer" hidden><div class="in"><div class="big" id="clock">10:00</div><p id="tn"></p><button id="pause">Пауза</button><button class="main" id="done">Готово</button><button id="stop" aria-label="Закрыть таймер">Закрыть</button><small id="tnote">Не блокируйте экран, иначе сигнал не прозвучит.</small></div></div>
+<script src="aff.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const P=[['s','Тишина','Медитация, молитва или дыхание'],['a','Аффирмации','Произнесите свои установки вслух'],['v','Визуализация','Представьте цель и шаги к ней'],['e','Упражнения','Зарядка, растяжка или прогулка'],['r','Чтение','Несколько страниц полезной книги'],['w','Записи','Мысли, благодарность, уроки']];
+const Q=[['Каковы ваши победы за неделю?','В чём продвинулись, что завершили или преодолели?'],['Какие уроки вы извлекли?','Что нового узнали о себе, привычках, мышлении?'],['Какую практику хотите улучшить? Почему?',''],['Какова цель № 1 на следующую неделю?','На чём сосредоточиться, чтобы не терять темп?'],['Какова ваша стратегия?','Препятствия, сильные стороны, привычки, поддержка'],['Почему важно пройти путь до конца?','Напомните себе, зачем начали']];
+const KEY='utro-v1';
+let S={docs:{}},ui={week:1},sel=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.docs)S={docs:o.docs};ui=JSON.parse(localStorage.getItem(KEY+'-ui'))||ui}catch(e){}
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const saveUi=()=>{try{localStorage.setItem(KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5};
+const M=()=>({run:'r1',start:iso(new Date()),min:10,area:'',goal:'',aff:'',...S.docs.meta});
+const today=()=>num(iso(new Date()))-num(M().start)+1;
+const cap=()=>Math.min(30,Math.max(1,today()));
+const dk=n=>M().run+'-d'+n,wk=n=>M().run+'-w'+n;
+const marks=n=>(S.docs[dk(n)]||{}).m||{};
+const cnt=n=>P.filter(p=>marks(n)[p[0]]===1).length,offs=n=>P.some(p=>marks(n)[p[0]]===2);
+function put(k,v){
+  if(k!=='meta'&&!S.docs.meta)put('meta',M());
+  S.docs[k]=v;
+  if(!local())$('sync').textContent='Не удалось сохранить: браузер запрещает хранение данных.';
+}
+let off=false;
+function status(){$('sync').textContent=(off?'Приложение сохранено на устройстве и работает без интернета. ':'')+'Отметки хранятся только здесь, на этом устройстве.'}
+function streak(){let n=cap(),c=0;if(!cnt(n)&&!offs(n))n--;for(;n>0;n--){if(cnt(n))c++;else if(!offs(n))break}return c}
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+
+// неизменные части
+$('sun').innerHTML=P.map((p,i)=>{const a=-75+i*30;return `<g transform="rotate(${a} 200 214)"><path class="ray" id="ray-${p[0]}" d="M200 108Q190 72 200 34Q210 72 200 108Z"/></g>`}).join('')+
+ '<circle cx="200" cy="214" r="92" fill="#f7d308"/><path d="M108 214a92 92 0 0 1 184 0z" fill="#ffe04a" transform="translate(20 21.4) scale(.9)"/><text x="200" y="166" font-size="17">день</text><text x="200" y="208" font-size="50" id="sund">1</text>';
+$('list').innerHTML=P.map(p=>`<li id="li-${p[0]}"><button class="mark" data-k="${p[0]}"><span class="box"></span><span><b>${p[1]}</b><small>${p[2]}</small></span></button><button class="t" data-t="${p[0]}" aria-label="Запустить таймер: ${p[1]}">Таймер</button></li>`).join('');
+$('cal').innerHTML=Array.from({length:30},(_,i)=>`<button data-n="${i+1}">${i+1}<i>${P.map(()=>'<s></s>').join('')}</i></button>`).join('');
+$('weeks').innerHTML=[1,2,3,4].map(n=>`<button data-w="${n}">${n}-я</button>`).join('');
+$('qs').innerHTML=Q.map((q,i)=>`<label for="q${i}">${q[0]}${q[1]?`<small>${q[1]}</small>`:''}<textarea id="q${i}" rows="3"></textarea></label>`).join('');
+
+const val=(id,v)=>{const e=$(id);if(e!==document.activeElement&&e.value!==String(v))e.value=v};
+function draw(){
+  const m=M(),t=today(),d=sel||cap(),k=marks(d),dt=new Date((num(m.start)+d-1)*864e5);
+  $('dayh').textContent='День '+d+(d===t?', сегодня':'');$('sund').textContent=d;
+  $('when').textContent=t<1?'Старт через '+(1-t)+' '+plural(1-t,'день','дня','дней'):dt.toLocaleDateString('ru',{timeZone:'UTC',weekday:'short',day:'numeric',month:'long'});
+  if(t>30&&!sel)$('dayh').textContent='30 дней позади';
+  $('aff').hidden=!m.aff;$('aff').textContent=m.aff;
+  $('back').hidden=!sel||sel===cap();
+  for(const p of P){const s=k[p[0]],c=s===1?'x':s===2?'o':'';$('ray-'+p[0]).setAttribute('class','ray '+c);const li=$('li-'+p[0]);li.className=c;li.querySelector('.box').textContent=s===1?'✓':s===2?'O':'';
+    const b=li.querySelector('.mark');b.disabled=t<1;b.setAttribute('aria-label',p[1]+': '+(s===1?'выполнено':s===2?'выходной':'не отмечено'))}
+  const free=P.some(p=>!k[p[0]]);$('off').textContent=!free&&offs(d)?'Отменить выходной':'Взять выходной';$('off').disabled=t<1||(!free&&!offs(d));
+  for(const b of $('cal').children){const n=+b.dataset.n,q=marks(n),c=cnt(n);b.className=(c===6?'f ':'')+(n===d?'sel':'');b.disabled=n>t;b.setAttribute('aria-label',`День ${n}, выполнено ${c} из 6`);[...b.querySelectorAll('s')].forEach((s,i)=>s.className=q[P[i][0]]===1?'x':q[P[i][0]]===2?'o':'')}
+  let f=0,a=0;for(let n=1;n<=30;n++){const c=cnt(n);a+=c;if(c===6)f++}
+  const st=streak();$('streak').textContent=st;$('streak').nextElementSibling.textContent=plural(st,'день','дня','дней')+' подряд';
+  $('full').textContent=f;$('full').nextElementSibling.textContent=plural(f,'полный день','полных дня','полных дней');
+  $('total').textContent=a;$('total').nextElementSibling.textContent=plural(a,'практика','практики','практик')+' всего';
+  val('min',m.min);val('area',m.area);val('goal',m.goal);val('affi',m.aff);val('start',m.start);
+  for(const b of $('weeks').children)b.setAttribute('aria-pressed',+b.dataset.w===ui.week);
+  const w=(S.docs[wk(ui.week)]||{}).a||[];Q.forEach((_,i)=>val('q'+i,w[i]||''));
+  let am=0,pm=0;for(let n=ui.week*7-6;n<=ui.week*7;n++){if(marks(n).a===1)am++;if((S.docs[dk(n)]||{}).ev)pm++}
+  $('wstat').textContent=`Аффирмации за неделю: утром ${am} из 7, перед сном ${pm} из 7`;
+  window.Aff?.draw();
+}
+function mark(n,k,v){const m={...marks(n)};if(v)m[k]=v;else delete m[k];put(dk(n),{...S.docs[dk(n)],m});draw()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=sel||cap();if(b.dataset.k)mark(n,b.dataset.k,((marks(n)[b.dataset.k]||0)+1)%3);else go(b.dataset.t)};
+$('off').onclick=()=>{const n=sel||cap(),m={...marks(n)},free=P.some(p=>!m[p[0]]);for(const p of P){if(free){if(!m[p[0]])m[p[0]]=2}else if(m[p[0]]===2)delete m[p[0]]}put(dk(n),{...S.docs[dk(n)],m});draw()};
+$('back').onclick=()=>{sel=null;draw()};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.n===cap()?null:+b.dataset.n;draw();$('dayh').scrollIntoView({block:'start'})};
+$('weeks').onclick=e=>{const b=e.target.closest('button');if(!b)return;ui.week=+b.dataset.w;saveUi();draw()};
+$('qs').oninput=()=>put(wk(ui.week),{a:Q.map((_,i)=>$('q'+i).value)});
+const meta=o=>{put('meta',{...M(),...o});draw()};
+$('min').onchange=e=>meta({min:+e.target.value});$('area').onchange=e=>meta({area:e.target.value});
+$('goal').oninput=e=>meta({goal:e.target.value});$('affi').oninput=e=>meta({aff:e.target.value});
+$('start').onchange=e=>{if(e.target.value){sel=null;meta({start:e.target.value})}};
+$('copy').onclick=async()=>{const x=[1,2,3,4].map(n=>{const a=(S.docs[wk(n)]||{}).a||[];return a.some(Boolean)?`Неделя ${n}\n`+Q.map((q,i)=>a[i]?`${q[0]}\n${a[i]}\n`:'').filter(Boolean).join('\n'):''}).filter(Boolean).join('\n');
+  if(!x){$('cop').textContent='Ответов пока нет';return}try{await navigator.clipboard.writeText(x);$('cop').textContent='Скопировано'}catch(e){$('cop').textContent='Не удалось скопировать'}};
+$('re').onclick=()=>{$('ask').hidden=false;$('re').hidden=true};$('no').onclick=()=>{$('ask').hidden=true;$('re').hidden=false};
+$('yes').onclick=()=>{sel=null;ui.week=1;saveUi();$('no').onclick();meta({run:'r'+Date.now().toString(36),start:iso(new Date())});scrollTo(0,0)};
+
+// таймер считает по часам, поэтому не отстаёт в фоне
+let T=ui.timer||null,ac=null;
+const nm=k=>P.find(p=>p[0]===k)[1],left=()=>T.pause!=null?T.pause:Math.max(0,T.end-Date.now());
+function sound(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){if(!ac)return;[0,.5,1].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[523,659,784][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.start(t);o.stop(t+1.2)})}
+function go(k){sound();T={k,run:M().run,day:sel||cap(),end:Date.now()+M().min*6e4,pause:null};keep();tick()}
+function keep(){ui.timer=T;saveUi()}
+function finish(){if(T.run===M().run&&marks(T.day)[T.k]!==1)mark(T.day,T.k,1)}
+function tick(){
+  $('timer').hidden=!T;if(!T)return;const l=left(),s=Math.ceil(l/1000);
+  $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(!l&&!T.rang){T.rang=1;keep();beep();finish()}
+  $('tn').textContent=nm(T.k)+(T.rang?': готово':'');$('pause').hidden=$('done').hidden=!!T.rang;$('tnote').hidden=!!T.rang;$('pause').textContent=T.pause!=null?'Дальше':'Пауза';
+}
+$('pause').onclick=()=>{sound();if(T.pause!=null){T.end=Date.now()+T.pause;T.pause=null}else T.pause=left();keep();tick()};
+$('done').onclick=()=>{finish();T=null;keep();tick()};$('stop').onclick=()=>{T=null;keep();tick()};
+setInterval(tick,250);let was=iso(new Date());
+const fresh=()=>{const n=iso(new Date());if(n!==was){was=n;sel=null;draw()}};setInterval(fresh,30000);document.addEventListener('visibilitychange',fresh);
+// тексты аффирмаций лежат в aff.js; вечерняя отметка хранится в поле ev того же дня
+if(window.Aff)Aff.mount($('affsec'),{day:()=>sel||cap(),off:()=>today()<1,isMorning:()=>marks(sel||cap()).a===1,morning:v=>mark(sel||cap(),'a',v?1:0),isEvening:()=>!!(S.docs[dk(sel||cap())]||{}).ev,evening:v=>{const k=dk(sel||cap());put(k,{m:{},...S.docs[k],ev:v?1:0});draw()},getTimes:()=>({bed:'22:30',wake:'06:00',...M().sleep}),times:o=>meta({sleep:{bed:'22:30',wake:'06:00',...M().sleep,...o}})});else $('affsec').hidden=true;
+draw();tick();
+
+// копия: файл со всеми отметками
+$('save').onclick=async()=>{
+  const name='Моё утро '+iso(new Date())+'.json',f=new File([JSON.stringify({app:'utro',v:1,docs:S.docs},null,1)],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});$('bk').textContent='Копия передана. Проверьте, что файл сохранился.';return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('bk').textContent='Файл отправлен в загрузки.';
+};
+// берём из файла только то, что понимаем
+function clean(o){
+  if(!o||o.app!=='utro'||!o.docs||!o.docs.meta)return null;
+  const str=(x,n)=>typeof x==='string'?x.slice(0,n):'',d=o.docs,m=d.meta,hm=/^\d\d:\d\d$/,out={};
+  if(!/^\d{4}-\d\d-\d\d$/.test(m.start)||!/^\w{1,20}$/.test(m.run))return null;
+  out.meta={run:m.run,start:m.start,min:[1,3,5,10,15,20,30].includes(m.min)?m.min:10,area:str(m.area,60),goal:str(m.goal,5000),aff:str(m.aff,5000)};
+  if(m.sleep&&hm.test(m.sleep.bed)&&hm.test(m.sleep.wake))out.meta.sleep={bed:m.sleep.bed,wake:m.sleep.wake};
+  for(const k in d){
+    if(/^\w{1,20}-d\d{1,2}$/.test(k)){const q={};for(const p of P){const v=d[k]&&d[k].m&&d[k].m[p[0]];if(v===1||v===2)q[p[0]]=v}out[k]={m:q,ev:d[k]&&d[k].ev?1:0}}
+    else if(/^\w{1,20}-w[1-4]$/.test(k)&&d[k]&&Array.isArray(d[k].a))out[k]={a:Q.map((_,i)=>str(d[k].a[i],10000))};
+  }
+  return out;
+}
+let inc=null;
+const apply=()=>{S.docs=inc;inc=null;sel=null;T=null;keep();$('askl').hidden=true;draw();tick();$('bk').textContent=local()?'Копия загружена.':'Копия открыта, но сохранить её не удалось.'};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{inc=clean(JSON.parse(await f.text()))}catch(x){inc=null}
+  if(!inc){$('askl').hidden=true;$('bk').textContent='Это не копия «Моего утра». Ничего не изменилось.';return}
+  const has=Object.keys(S.docs).length;if(!has)return apply();
+  const n=Object.keys(inc).filter(k=>k.startsWith(inc.meta.run+'-d')).length;
+  $('askt').textContent='В копии отмечено '+n+' '+plural(n,'день','дня','дней')+'. Всё, что сейчас в приложении, заменится.';$('askl').hidden=false;
+};
+$('yesl').onclick=apply;$('nol').onclick=()=>{inc=null;$('askl').hidden=true};
+status();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{off=true;status()})}
+}
+</script></body></html>
